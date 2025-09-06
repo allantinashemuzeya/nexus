@@ -1,0 +1,22 @@
+steps:
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['build', '-t', 'gcr.io/nexy-4d15f/nexus-enterprise', '.']
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['push', 'gcr.io/nexy-4d15f/nexus-enterprise']
+- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  entrypoint: gcloud
+  args:
+  - 'run'
+  - 'deploy'
+  - 'nexus-enterprise'
+  - '--image'
+  - 'gcr.io/nexy-4d15f/nexus-enterprise'
+  - '--region'
+  - 'us-central1'
+  - '--platform'
+  - 'managed'
+  - '--allow-unauthenticated'
+  - '--add-cloudsql-instances'
+  - 'nexy-4d15f:us-central1:nexus-enterprise-db'
+  - '--set-env-vars'
+  - 'DB_CONNECTION=mysql,DB_HOST=127.0.0.1,DB_PORT=3306,DB_DATABASE=nexus_enterprise,DB_USERNAME=nexus_user,DB_PASSWORD=Kungfucool24!!,DB_SOCKET=/cloudsql/nexy-4d15f:us-central1:nexus-enterprise-db'
